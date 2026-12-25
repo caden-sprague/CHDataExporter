@@ -8,6 +8,8 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
+    "@yao-pkg/pkg": "6.5.1",
+    "esbuild": "0.27.2",
     "tsx": "4.23.16",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
@@ -16,11 +18,20 @@
   "scripts": {
     "chsync": "tsx src/main.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs"
   },
   "optionalDependencies": {
     "@rolldown/binding-darwin-x64": "^1.6.0"
   },
   "name": "chsync",
-  "version": "0.1.0"
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "pkg": {
+    "assets": [
+      "public/**/*"
+    ]
+  }
 }

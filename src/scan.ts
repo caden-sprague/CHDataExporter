@@ -3,6 +3,7 @@ import { extname, join, relative, resolve } from 'node:path';
 import { dirname } from 'node:path';
 import { loadChart } from './loaders/index.ts';
 import { hashChart } from './hash.ts';
+import { CACHE_VERSION, MANIFEST_VERSION, VERSION } from './version.ts';
 
 /** One chart in the library manifest. Kept small: this file gets exchanged in Phase 4. */
 export type ManifestEntry = {
@@ -19,6 +20,7 @@ export type ManifestEntry = {
 };
 
 export type Manifest = {
+  version: typeof MANIFEST_VERSION;
   generatedAt: string;
   /** The root as passed to scanLibrary. */
   root: string;
@@ -27,7 +29,8 @@ export type Manifest = {
 };
 
 type CacheEntry = { mtimeMs: number; size: number; entry?: ManifestEntry; error?: string };
-type Cache = Record<string, CacheEntry>;
+type CacheMeta = { cacheVersion: number; chsync: string };
+type CacheFile = { meta: CacheMeta; entries: Record<string, CacheEntry> };
 
 const CHART_MARKERS = ['notes.chart', 'notes.mid', 'song.ini'];
 const CHART_FILE_EXTS = ['.sng', '.zip'];
@@ -62,7 +65,7 @@ export async function scanLibrary(root: string, opts: ScanOptions = {}): Promise
   const found: string[] = [];
   await findCharts(absRoot, found);
 
-  const cache = await readJson<Cache>(cachePath, {});
+  const cache = await readCache(cachePath);
   const entries: (ManifestEntry | undefined)[] = new Array(found.length);
   const errors: { source: string; message: string }[] = [];
   const errorCache: Record<string, string> = {};
@@ -109,10 +112,10 @@ export async function scanLibrary(root: string, opts: ScanOptions = {}): Promise
     .sort((a, b) => a.source.localeCompare(b.source, undefined, { numeric: true }));
   errors.sort((a, b) => a.source.localeCompare(b.source, undefined, { numeric: true }));
 
-  const manifest: Manifest = { generatedAt: new Date().toISOString(), root, charts, errors };
+  const manifest: Manifest = { version: MANIFEST_VERSION, generatedAt: new Date().toISOString(), root, charts, errors };
   await mkdir(dirname(outPath), { recursive: true });
   await writeFile(outPath, JSON.stringify(manifest, null, 2));
-  await writeFile(cachePath, JSON.stringify(cache));
+  await writeCache(cachePath, cache);
 
   return { manifest, cacheHits, elapsedMs: Date.now() - started };
 }
@@ -161,10 +164,22 @@ function resolveProcessPath(p: string): string {
   return resolve(p);
 }
 
-async function readJson<T>(path: string, fallback: T): Promise<T> {
+/** Loads the scan cache; tolerates the pre-versioned flat format and stale versions. */
+async function readCache(path: string): Promise<Record<string, CacheEntry>> {
   try {
-    return JSON.parse(await readFile(path, 'utf8')) as T;
+    const parsed = JSON.parse(await readFile(path, 'utf8')) as Partial<CacheFile>;
+    if (parsed?.entries && typeof parsed.entries === 'object') {
+      const meta = parsed.meta ?? { cacheVersion: 0, chsync: 'unknown' };
+      if (meta.cacheVersion !== CACHE_VERSION) return {}; // semantics changed: rehash everything
+      return parsed.entries;
+    }
+    return (parsed ?? {}) as Record<string, CacheEntry>; // legacy flat cache
   } catch {
-    return fallback;
+    return {};
   }
+}
+
+async function writeCache(path: string, entries: Record<string, CacheEntry>): Promise<void> {
+  const file: CacheFile = { meta: { cacheVersion: CACHE_VERSION, chsync: VERSION }, entries };
+  await writeFile(path, JSON.stringify(file));
 }

@@ -15,3 +15,6 @@ songs/
 # chsync scan artifacts
 mine_test/manifest.json
 .chsync-cache.json
+
+# build output
+dist/

@@ -1,7 +1,7 @@
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { existsSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, extname, join, resolve } from 'node:path';
 import { scanLibrary } from '../scan.ts';
 import { diffManifests, loadManifest, pullMissing } from '../sync.ts';
 import { pickPath, type PickKind } from './picker.ts';
@@ -42,8 +42,19 @@ const MIME: Record<string, string> = {
 };
 
 export function defaultPublicDir(): string {
-  // src/web/server.ts -> ../../public
-  return resolve(fileURLToPath(new URL('../../public/', import.meta.url)));
+  // Packaged exe: files embedded in the pkg snapshot next to the bundle.
+  // Dev: npm scripts run at the repo root. Override everything with CHSYNC_PUBLIC_DIR.
+  const candidates = [
+    process.env.CHSYNC_PUBLIC_DIR,
+    '/snapshot/chsync/public',
+    join(dirname(process.execPath), 'public'),
+    join(process.cwd(), 'public'),
+  ].filter((c): c is string => typeof c === 'string' && c !== '');
+
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate;
+  }
+  return candidates[candidates.length - 1];
 }
 
 export function startServer(opts: StartOptions = {}): Promise<ServerHandle> {

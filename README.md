@@ -163,6 +163,20 @@ summary separates:
 - **not on Encore** — private/obscure charts: ask your friend for the file directly
 - **failed** — network/verification errors, listed with reasons
 
+## No-terminal: standalone binaries
+
+`npm run build` (or a `v*` git tag → GitHub Actions) produces self-contained executables
+in `dist/` — Node included, nothing to install:
+
+    chsync-macos-arm64   chsync-macos-x64
+    chsync-linux-arm64   chsync-linux-x64
+    chsync-windows-x64.exe
+
+Run one with the same arguments as the CLI (`./chsync-macos-x64 ui`); the web UI is
+embedded in the binary. Official builds are attached to
+[GitHub Releases](https://github.com/caden-sprague/CHDataExporter/releases) whenever a
+`v*` tag is pushed.
+
 ## Development
 
 ```sh

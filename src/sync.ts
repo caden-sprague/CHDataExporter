@@ -10,8 +10,11 @@ const BATCH_SIZE = 50;
 
 export async function loadManifest(path: string): Promise<Manifest> {
   const parsed = JSON.parse(await readFile(path, 'utf8')) as Partial<Manifest> | null;
-    if (!parsed || !Array.isArray(parsed.charts)) {
+  if (!parsed || !Array.isArray(parsed.charts)) {
     throw new Error(`not a chsync manifest: ${path}`);
+  }
+  if (parsed.version !== undefined && parsed.version !== 1) {
+    throw new Error(`${path}: manifest version ${parsed.version} not supported (this build reads version 1)`);
   }
   return parsed as Manifest;
 }

@@ -1,17 +1,15 @@
-import { mkdir, readdir, rename, rm } from 'node:fs/promises';
+import { rename, mkdir, readdir, rm } from 'node:fs/promises';
 import { createWriteStream } from 'node:fs';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { createRequire } from 'node:module';
 import openBrowser from 'open';
 import sanitizeFilename from 'sanitize-filename';
 import { chartPageUrl, sngUrl, searchAdvanced } from './enchor.ts';
 import { hashChart } from './hash.ts';
 import { loadChart } from './loaders/index.ts';
+import { VERSION } from './version.ts';
 import type { EnchorChart } from './enchor.ts';
-
-const { version: VERSION } = createRequire(import.meta.url)('../package.json') as { version: string };
 
 export type ChartRef = { chartHash?: string; md5?: string };
 export type DownloadOptions = { out?: string; noVideo?: boolean; open?: boolean };

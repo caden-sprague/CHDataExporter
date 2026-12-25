@@ -22,7 +22,7 @@ function entry(partial: Partial<ManifestEntry>): ManifestEntry {
 }
 
 function manifest(...charts: ManifestEntry[]): Manifest {
-  return { generatedAt: '', root: 't', charts, errors: [] };
+  return { version: 1, generatedAt: '', root: 't', charts, errors: [] };
 }
 
 const PARADISE = entry({ source: 'paradise', name: 'Paradise', artist: 'INFINITE', charter: 'azn' });
