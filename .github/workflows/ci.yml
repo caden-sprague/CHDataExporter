@@ -32,7 +32,7 @@ jobs:
         include:
           - { os: ubuntu-latest, targets: linux-x64 }
           - { os: ubuntu-24.04-arm, targets: linux-arm64 }
-          - { os: windows-latest, targets: windows-x64 }
+          - { os: windows-latest, targets: win-x64 }
           - { os: macos-latest, targets: darwin-arm64 }
           - { os: macos-15-intel, targets: darwin-x64 }
     runs-on: ${{ matrix.os }}
