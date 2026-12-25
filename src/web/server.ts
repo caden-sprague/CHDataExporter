@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { existsSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
-import { dirname, extname, join, resolve } from 'node:path';
+import { dirname, extname, join, posix, resolve } from 'node:path';
 import { scanLibrary } from '../scan.ts';
 import { diffManifests, loadManifest, pullMissing } from '../sync.ts';
 import { pickPath, type PickKind } from './picker.ts';
@@ -225,9 +225,15 @@ async function loadPairOr400(
 
 async function serveStatic(path: string, res: ServerResponse, publicDir: string): Promise<void> {
   const rel = path === '/' ? 'index.html' : path.slice(1);
-  const root = resolve(publicDir);
-  const file = resolve(join(root, rel));
-  if (!file.startsWith(root)) return json(res, 400, { error: 'bad path' });
+  // pkg's virtual fs lives under /snapshot/... in posix form; resolve() would
+  // drive-letter it on Windows and break every lookup.
+  const snapshot = publicDir.startsWith('/snapshot/');
+  const root = snapshot ? publicDir.replace(/\/+$/, '') : resolve(publicDir);
+  const relPosix = posix.normalize(rel).replaceAll('\\', '/');
+  if (relPosix.startsWith('..')) return json(res, 400, { error: 'bad path' });
+
+  const file = snapshot ? `${root}/${relPosix}` : resolve(join(root, relPosix));
+  if (!snapshot && !file.startsWith(root)) return json(res, 400, { error: 'bad path' });
 
   try {
     const data = await readFile(file);

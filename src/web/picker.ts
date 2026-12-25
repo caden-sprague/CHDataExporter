@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
@@ -21,20 +22,25 @@ export async function pickPath(kind: PickKind, title = 'chsync'): Promise<string
     }
 
     case 'win32': {
+      // Prefer PATH, then the known system location (paranoid PATH setups).
+      const candidates = [
+        'powershell.exe',
+        join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+      ];
       const script = buildPowerShellDialog(kind, prompt);
       const encoded = Buffer.from(script, 'utf16le').toString('base64');
-      try {
-        const { stdout } = await run('powershell.exe', [
-          '-NoProfile',
-          '-NonInteractive',
-          '-STA',
-          '-EncodedCommand',
-          encoded,
-        ]);
-        return normalize(stdout);
-      } catch (err) {
-        return rethrow(err);
+      const args = ['-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded];
+      let lastError: unknown;
+      for (const exe of candidates) {
+        try {
+          const { stdout } = await run(exe, args);
+          return normalize(stdout);
+        } catch (err) {
+          if (cancelled(err)) return null;
+          lastError = err;
+        }
       }
+      rethrow(lastError);
     }
 
     default: {
