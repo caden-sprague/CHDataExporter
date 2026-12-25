@@ -28,10 +28,12 @@ brackets. Square brackets `[--like this]` are optional flags; omit them to get t
 npm run chsync -- ui [--port 7839] [--no-open]
 ```
 
-Starts a tiny web server on `127.0.0.1` and opens your browser. Everything the CLI does,
-point-and-click, in three steps: **scan your library → compare with a friend's manifest →
-pull the difference**. The server only ever listens on localhost; paths you type are
-resolved like the CLI's (relative to where you started it). `Ctrl-C` stops it.
+Starts a tiny web server on `127.0.0.1` and opens your browser. Every path field has a
+**Browse…** button that opens the real native dialog (Finder / Explorer / zenity) — the
+server runs on your machine, so it can. Everything the CLI does, point-and-click, in
+three steps: **scan your library → compare with a friend's manifest → pull the
+difference**. The server only ever listens on localhost; paths you type are resolved
+like the CLI's (relative to where you started it). `Ctrl-C` stops it.
 
 ### `hash` — identify one chart
 

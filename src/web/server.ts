@@ -4,6 +4,7 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanLibrary } from '../scan.ts';
 import { diffManifests, loadManifest, pullMissing } from '../sync.ts';
+import { pickPath, type PickKind } from './picker.ts';
 
 export type JobEvent = { kind: string; [key: string]: unknown };
 
@@ -74,6 +75,21 @@ async function route(req: IncomingMessage, res: ServerResponse, publicDir: strin
 
   if (req.method === 'GET' && !path.startsWith('/api/')) {
     return serveStatic(path, res, publicDir);
+  }
+
+  if (req.method === 'POST' && path === '/api/pick') {
+    const body = await readJsonBody(res, req);
+    const kind = body.kind as PickKind;
+    if (kind !== 'dir' && kind !== 'file' && kind !== 'save') {
+      return json(res, 400, { error: 'kind must be dir, file, or save' });
+    }
+    try {
+      // Blocks until the native dialog is closed; the FE disables the button meanwhile.
+      const picked = await pickPath(kind, typeof body.title === 'string' ? body.title : 'chsync');
+      return json(res, 200, { path: picked });
+    } catch (err) {
+      return json(res, 500, { error: err instanceof Error ? err.message : String(err) });
+    }
   }
 
   if (req.method === 'GET' && path === '/api/job') {

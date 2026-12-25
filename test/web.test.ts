@@ -128,6 +128,12 @@ describe('chsync web ui', () => {
     expect(done.result.wouldPull).toHaveLength(1);
   });
 
+  it('validates the picker kind', async () => {
+    const { status, data } = await post('/api/pick', { kind: 'banana' });
+    expect(status).toBe(400);
+    expect(data.error).toMatch(/dir, file, or save/);
+  });
+
   it('rejects pull with a missing manifest', async () => {
     const { status, data } = await post('/api/pull', { theirs: 'nope.json' });
     expect(status).toBe(400);

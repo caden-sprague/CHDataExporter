@@ -18,8 +18,18 @@
       <h2>1 · Your library</h2>
       <p class="hint">Hash every chart under a folder. Writes a manifest you can share.</p>
       <div class="row">
-        <label>Library folder <input id="scan-dir" type="text" placeholder="songs" /></label>
-        <label>Manifest output <input id="scan-out" type="text" value="manifest.json" /></label>
+        <label>Library folder
+          <span class="field">
+            <input id="scan-dir" type="text" placeholder="songs" />
+            <button class="browse" data-target="scan-dir" data-kind="dir" data-title="Choose your Clone Hero songs folder">Browse…</button>
+          </span>
+        </label>
+        <label>Manifest output
+          <span class="field">
+            <input id="scan-out" type="text" value="manifest.json" />
+            <button class="browse" data-target="scan-out" data-kind="save" data-title="Save manifest as">…</button>
+          </span>
+        </label>
         <button id="scan-btn">Scan</button>
       </div>
       <p id="scan-status" class="status"></p>
@@ -31,8 +41,18 @@
       <h2>2 · Compare with a friend</h2>
       <p class="hint">Their manifest is a <code>.json</code> file they made with step 1. Yours defaults to the file from step 1.</p>
       <div class="row">
-        <label>My manifest <input id="mine-path" type="text" value="manifest.json" /></label>
-        <label>Their manifest <input id="theirs-path" type="text" placeholder="/Users/friend/manifest.json" /></label>
+        <label>My manifest
+          <span class="field">
+            <input id="mine-path" type="text" value="manifest.json" />
+            <button class="browse" data-target="mine-path" data-kind="file" data-title="Choose your manifest">…</button>
+          </span>
+        </label>
+        <label>Their manifest
+          <span class="field">
+            <input id="theirs-path" type="text" placeholder="~/Downloads/friend-manifest.json" />
+            <button class="browse" data-target="theirs-path" data-kind="file" data-title="Choose their manifest">…</button>
+          </span>
+        </label>
         <button id="diff-btn">Compare</button>
       </div>
       <p id="diff-status" class="status"></p>
@@ -44,7 +64,12 @@
       <h2>3 · Pull their missing charts</h2>
       <p class="hint">Downloads the charts above from enchor.us — not from your friend directly. Charts that aren't on Encore are listed at the end: ask your friend for those.</p>
       <div class="row">
-        <label>Download to <input id="pull-out" type="text" placeholder="songs" /></label>
+        <label>Download to
+          <span class="field">
+            <input id="pull-out" type="text" placeholder="songs" />
+            <button class="browse" data-target="pull-out" data-kind="dir" data-title="Choose where to save downloaded charts">…</button>
+          </span>
+        </label>
         <button id="pull-btn">Pull</button>
         <button id="dry-btn" class="secondary">Dry run</button>
       </div>

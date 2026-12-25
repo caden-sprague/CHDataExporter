@@ -53,6 +53,17 @@ input[type="text"] {
 }
 input:focus { outline: 1px solid var(--accent); }
 
+.field { display: flex; gap: 0.35rem; align-items: stretch; }
+.field input { flex: 1; min-width: 11rem; width: auto; }
+button.browse {
+  background: var(--line);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.3rem 0.65rem;
+  white-space: nowrap;
+}
+
 button {
   background: var(--accent);
   border: none;

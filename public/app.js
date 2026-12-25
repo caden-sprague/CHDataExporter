@@ -191,6 +191,28 @@ async function pull(dryRun) {
 $("pull-btn").onclick = () => pull(false);
 $("dry-btn").onclick = () => pull(true);
 
+// ---------------------------------------------------------------- native pickers
+
+// The server pops the OS's real folder/file dialog (same machine as this page, since the
+// server is localhost) and returns the absolute path; the button is disabled meanwhile.
+document.querySelectorAll("button.browse").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    if (btn.dataset.busy) return;
+    btn.dataset.busy = "1";
+    const label = btn.textContent;
+    btn.textContent = "…";
+    try {
+      const r = await api("/api/pick", { kind: btn.dataset.kind, title: btn.dataset.title });
+      if (r.path) $(btn.dataset.target).value = r.path;
+    } catch (err) {
+      alert(`Picker failed: ${err.message}`);
+    } finally {
+      delete btn.dataset.busy;
+      btn.textContent = label;
+    }
+  });
+});
+
 // ---------------------------------------------------------------- boot
 
 $("conn").textContent = `chsync UI · served from localhost`;
