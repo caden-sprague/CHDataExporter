@@ -78,7 +78,8 @@ export async function scanLibrary(root: string, opts: ScanOptions = {}): Promise
       const i = next.index++;
       if (i >= found.length) return;
       const path = found[i];
-      const rel = relative(absRoot, path) || path;
+      // Manifest sources always use forward slashes, whatever the host OS prefers.
+      const rel = (relative(absRoot, path) || path).replaceAll('\\', '/');
       try {
         const st = await stat(path);
         const cached = cache[rel];

@@ -224,9 +224,10 @@ async function loadPairOr400(
 // ---------------------------------------------------------------- plumbing
 
 async function serveStatic(path: string, res: ServerResponse, publicDir: string): Promise<void> {
-  const relative = path === '/' ? 'index.html' : path.slice(1);
-  const file = join(publicDir, relative);
-  if (!file.startsWith(publicDir)) return json(res, 400, { error: 'bad path' });
+  const rel = path === '/' ? 'index.html' : path.slice(1);
+  const root = resolve(publicDir);
+  const file = resolve(join(root, rel));
+  if (!file.startsWith(root)) return json(res, 400, { error: 'bad path' });
 
   try {
     const data = await readFile(file);
