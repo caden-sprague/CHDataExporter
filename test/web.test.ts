@@ -4,7 +4,9 @@ import { join } from 'node:path';
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
 import { startServer, type ServerHandle } from '../src/web/server.ts';
 
-const FIXTURES = new URL('./fixtures/', import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+
+const FIXTURES = fileURLToPath(new URL('./fixtures/', import.meta.url));
 const GOLDEN_HASH = 'TPe7CNKUhtla5wCXm-iM_3PfT4GxDeLWyQCU6YQ1pes=';
 
 let handle: ServerHandle;
@@ -37,7 +39,7 @@ async function waitDone(id: number, timeoutMs = 10_000): Promise<any> {
 
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'chsync-web-'));
-  handle = await startServer({ port: 0, publicDir: new URL('../public', import.meta.url).pathname });
+  handle = await startServer({ port: 0, publicDir: fileURLToPath(new URL('../public', import.meta.url)) });
   base = `http://localhost:${handle.port}`;
 });
 
