@@ -1,27 +1,17 @@
-# Compiled class file
-*.class
+# Dependencies
+node_modules/
 
-# Log file
+# Misc
+.DS_Store
 *.log
 
-# BlueJ files
-*.ctxt
+# The local Clone Hero library is too big for git; the test fixtures in test/ are committed.
+songs/
 
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
+# IDE scratch/cache (project files in .idea are tracked)
+.idea/workspace.xml
+.idea/httpRequests/
 
-# Package Files #
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
-
-songs
-
+# chsync scan artifacts
+mine_test/manifest.json
+.chsync-cache.json

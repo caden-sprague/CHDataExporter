@@ -1,0 +1,26 @@
+{
+  "dependencies": {
+    "fflate": "0.8.4",
+    "open": "11.0.4",
+    "parse-sng": "4.0.4",
+    "sanitize-filename": "1.6.5",
+    "scan-chart": "8.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "type": "module",
+  "scripts": {
+    "chsync": "tsx src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "optionalDependencies": {
+    "@rolldown/binding-darwin-x64": "^1.6.0"
+  },
+  "name": "chsync",
+  "version": "0.1.0"
+}
