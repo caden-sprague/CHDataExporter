@@ -28,7 +28,6 @@ export async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
 
   switch (command) {
-    case undefined:
     case '--help':
     case '-h':
       console.log(USAGE);
@@ -224,6 +223,7 @@ export async function main(argv: string[]): Promise<number> {
       }
     }
 
+    case undefined: // double-clicking the binary lands here: be the app, not a help screen
     case 'ui': {
       const port = Number(flagValue(rest, '--port') ?? 7839);
       if (!Number.isInteger(port) || port < 0 || port > 65535) {

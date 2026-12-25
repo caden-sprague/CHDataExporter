@@ -45,6 +45,17 @@ jobs:
           node-version: 24
       - run: npm install
       - run: npm run build -- ${{ matrix.targets }}
+      # zip on the native OS so unix exec permissions survive the trip
+      - if: runner.os != 'Windows'
+        run: |
+          cd dist
+          chmod +x chsync-*
+          for f in chsync-*; do
+            case "$f" in *.zip) ;; *) zip -q "$f.zip" "$f" ;; esac
+          done
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist/chsync-windows-x64.exe -DestinationPath dist/chsync-windows-x64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: bins-${{ matrix.targets }}
@@ -65,3 +76,4 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/chsync-*
+          body_path: .github/release-notes.md

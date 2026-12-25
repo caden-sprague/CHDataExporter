@@ -173,9 +173,11 @@ in `dist/` — Node included, nothing to install:
     chsync-windows-x64.exe
 
 Run one with the same arguments as the CLI (`./chsync-macos-x64 ui`); the web UI is
-embedded in the binary. Official builds are attached to
-[GitHub Releases](https://github.com/caden-sprague/CHDataExporter/releases) whenever a
-`v*` tag is pushed.
+**embedded in the binary** — no arguments at all launches the UI, so on Windows you can
+just double-click the `.exe`. Prefer the `.zip` downloads on the release page: they
+preserve the executable bit that browsers strip from bare downloads. Official builds are
+attached to [GitHub Releases](https://github.com/caden-sprague/CHDataExporter/releases)
+on every `v*` tag.
 
 ## Development
 
