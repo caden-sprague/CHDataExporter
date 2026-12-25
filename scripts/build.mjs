@@ -1,10 +1,15 @@
 import { build } from 'esbuild';
 import { exec } from '@yao-pkg/pkg';
 import { cp, mkdir, readdir, rm } from 'node:fs/promises';
+import path from 'node:path';
 
 const DIST = 'dist';
 const ENTRY = 'src/main.ts';
 const BUNDLE = `${DIST}/chsync.cjs`;
+
+// pkg's virtual fs roots the snapshot at the build directory's name; tell the server
+// via define where public/ will live inside the binary.
+const SNAPSHOT_PUBLIC = `/snapshot/${path.basename(path.resolve('.'))}/public`;
 
 // target -> output name. Build natively per-OS (CI matrix); the fabricator step needs to
 // run a binary matching the target platform/arch, so cross-building from one host is flaky.
@@ -37,11 +42,23 @@ await build({
   sourcemap: false,
   minify: false,
   legalComments: 'none',
+  define: { __SNAPSHOT_PUBLIC: JSON.stringify(SNAPSHOT_PUBLIC) },
 });
 console.log(`bundled -> ${BUNDLE}`);
 
 for (const [, [target, out]] of selected) {
-  await exec([BUNDLE, '--compress', 'GZip', '--target', target, '--output', `${DIST}/${out}`]);
+  // --config: without it the `pkg.assets` globs are silently ignored.
+  await exec([
+    BUNDLE,
+    '--compress',
+    'GZip',
+    '--config',
+    'package.json',
+    '--target',
+    target,
+    '--output',
+    `${DIST}/${out}`,
+  ]);
   console.log(`built -> ${DIST}/${out}`);
 }
 

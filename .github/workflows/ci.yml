@@ -51,11 +51,11 @@ jobs:
           cd dist
           chmod +x chsync-*
           for f in chsync-*; do
-            case "$f" in *.zip) ;; *) zip -q "$f.zip" "$f" ;; esac
+            case "$f" in *.zip) ;; *) zip -qr "$f.zip" "$f" public ;; esac
           done
       - if: runner.os == 'Windows'
         shell: pwsh
-        run: Compress-Archive -Path dist/chsync-windows-x64.exe -DestinationPath dist/chsync-windows-x64.zip
+        run: Compress-Archive -Path dist/chsync-windows-x64.exe, dist/public -DestinationPath dist/chsync-windows-x64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: bins-${{ matrix.targets }}

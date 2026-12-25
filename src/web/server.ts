@@ -46,7 +46,7 @@ export function defaultPublicDir(): string {
   // Dev: npm scripts run at the repo root. Override everything with CHSYNC_PUBLIC_DIR.
   const candidates = [
     process.env.CHSYNC_PUBLIC_DIR,
-    '/snapshot/chsync/public',
+    typeof __SNAPSHOT_PUBLIC === 'string' ? __SNAPSHOT_PUBLIC : '/snapshot/chsync/public',
     join(dirname(process.execPath), 'public'),
     join(process.cwd(), 'public'),
   ].filter((c): c is string => typeof c === 'string' && c !== '');
