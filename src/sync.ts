@@ -88,6 +88,7 @@ export async function pullMissing(
     noVideo?: boolean;
     concurrency?: number;
     onDownloaded?: (entry: ManifestEntry, path: string) => void;
+    onProgress?: (done: number, total: number) => void;
   },
 ): Promise<PullResult> {
   const missing = diffManifests(mine, theirs);

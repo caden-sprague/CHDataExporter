@@ -172,6 +172,7 @@ async function route(req: IncomingMessage, res: ServerResponse, publicDir: strin
           if (entry.chartHash && !seen.has(entry.chartHash)) seen.add(entry.chartHash);
           job.events.push({ kind: 'downloaded', name: entry.name, path });
         },
+        onProgress: (done, total) => job.events.push({ kind: 'progress', done, total }),
       });
       return {
         downloadedCount: result.downloaded.length,

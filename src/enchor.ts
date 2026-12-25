@@ -53,6 +53,8 @@ export async function searchAdvanced(query: AdvancedSearch, attempts = 3): Promi
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body,
+        // A dropped connection must become a retryable error, not a silent hang.
+        signal: AbortSignal.timeout(45_000),
       });
       if (res.ok) return (await res.json()) as EnchorSearchResponse;
 

@@ -141,12 +141,13 @@ async function pull(dryRun) {
       dryRun,
       noVideo: $("no-video").checked,
     });
+    const seenCount = { n: 0 }; // events append-only: process each exactly once
     const job = await pollJob(jobId, (j) => {
-      for (const e of j.events) {
+      for (; seenCount.n < j.events.length; seenCount.n++) {
+        const e = j.events[seenCount.n];
         if (e.kind === "downloaded") log.textContent += `+ ${e.path}\n`;
+        if (e.kind === "progress") setStatus($("pull-status"), `Pulling… ${e.done}/${e.total}`);
       }
-      const plan = j.events.find((e) => e.kind === "plan");
-      if (plan && !dryRun) setStatus($("pull-status"), `Pulling ${plan.missing} chart(s)…`);
     });
 
     const r = job.result;
