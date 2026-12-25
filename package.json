@@ -14,7 +14,7 @@
   },
   "type": "module",
   "scripts": {
-    "chsync": "tsx src/cli.ts",
+    "chsync": "tsx src/main.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

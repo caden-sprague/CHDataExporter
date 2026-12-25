@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-25T02:41:28.007Z",
+  "root": "/Users/user/Desktop/CS/CloneHeroSongList/test/fixtures",
+  "charts": [
+    {
+      "source": "INFINITE - Paradise (azn)_1.sng",
+      "type": "sng",
+      "name": "Paradise",
+      "artist": "INFINITE",
+      "charter": "azn",
+      "playable": true,
+      "chartHash": "TPe7CNKUhtla5wCXm-iM_3PfT4GxDeLWyQCU6YQ1pes=",
+      "localMd5": "1284834dcff61b15f68e22a6067a4087"
+    },
+    {
+      "source": "INFINITE - Paradise (azn).zip",
+      "type": "zip",
+      "name": "Paradise",
+      "artist": "INFINITE",
+      "charter": "azn",
+      "playable": true,
+      "chartHash": "TPe7CNKUhtla5wCXm-iM_3PfT4GxDeLWyQCU6YQ1pes=",
+      "localMd5": "1284834dcff61b15f68e22a6067a4087"
+    }
+  ],
+  "errors": []
+}

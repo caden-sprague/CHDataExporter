@@ -1,10 +1,10 @@
-import { pathToFileURL } from 'node:url';
 import { loadChart } from './loaders/index.ts';
 import { hashChart } from './hash.ts';
 import { chartPageUrl, sngUrl, searchAdvanced } from './enchor.ts';
 import { DownloadError, downloadChart, type ChartRef } from './download.ts';
 import { scanLibrary } from './scan.ts';
 import { diffManifests, loadManifest, pullMissing } from './sync.ts';
+import { startServer } from './web/server.ts';
 
 const USAGE = `chsync — Clone Hero library sync
 
@@ -18,6 +18,8 @@ Usage:
                                   List their charts you don't have (by chartHash)
   chsync pull theirs.json [--mine <manifest>] [--out <dir>] [--dry-run] [--no-video]
                                   Download their missing charts from enchor.us
+  chsync ui [--port <port>] [--no-open]
+                                  Local web app for scan / compare / pull
   chsync --help`;
 
 type Options = { json: boolean };
@@ -222,6 +224,17 @@ export async function main(argv: string[]): Promise<number> {
       }
     }
 
+    case 'ui': {
+      const port = Number(flagValue(rest, '--port') ?? 7839);
+      if (!Number.isInteger(port) || port < 0 || port > 65535) {
+        console.error('error: --port must be a number between 0 and 65535');
+        return 1;
+      }
+      const { startUi } = await import('./web/ui.ts');
+      await startUi({ port, openBrowser: !rest.includes('--no-open') });
+      return 0; // resolves on SIGINT
+    }
+
     default: {
       if (command !== undefined) console.error(`Unknown command "${command}".`);
       console.error(USAGE);
@@ -283,7 +296,3 @@ async function loadPair(minePath: string, theirsPath: string) {
   }
 }
 
-/** Run when invoked directly (`npm run chsync` / `tsx src/cli.ts`); not when imported. */
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.exitCode = await main(process.argv.slice(2));
-}
