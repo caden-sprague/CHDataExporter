@@ -1,20 +1,22 @@
 # Dependencies
 node_modules/
 
-# Misc
+# OS junk
 .DS_Store
+Thumbs.db
+desktop.ini
 *.log
 
-# The local Clone Hero library is too big for git; the test fixtures in test/ are committed.
+# Local Clone Hero library (the test fixtures in test/ are committed)
 songs/
 
-# IDE scratch/cache (project files in .idea are tracked)
+# IDE cache (project files in .idea are tracked)
 .idea/workspace.xml
 .idea/httpRequests/
 
-# chsync scan artifacts
-mine_test/manifest.json
+# chsync artifacts (scan writes these; nothing to commit)
+manifest.json
 .chsync-cache.json
 
-# build output
+# build output — reproducible via `npm run build`, or grab a release
 dist/
