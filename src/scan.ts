@@ -58,7 +58,7 @@ export type ScanResult = {
  */
 export async function scanLibrary(root: string, opts: ScanOptions = {}): Promise<ScanResult> {
   const started = Date.now();
-  const outPath = resolveProcessPath(opts.out ?? 'manifest.json');
+  const outPath = resolve(opts.out ?? 'manifest.json');
   const cachePath = join(dirname(outPath), '.chsync-cache.json');
   const absRoot = resolve(root);
 
@@ -68,9 +68,11 @@ export async function scanLibrary(root: string, opts: ScanOptions = {}): Promise
   const cache = await readCache(cachePath);
   const entries: (ManifestEntry | undefined)[] = new Array(found.length);
   const errors: { source: string; message: string }[] = [];
-  const errorCache: Record<string, string> = {};
   let cacheHits = 0;
   let done = 0;
+
+  const bySource = (a: { source: string }, b: { source: string }): number =>
+    a.source.localeCompare(b.source, undefined, { numeric: true });
 
   const next = { index: 0 };
   const worker = async (): Promise<void> => {
@@ -94,7 +96,6 @@ export async function scanLibrary(root: string, opts: ScanOptions = {}): Promise
             cache[rel] = { size: st.size, mtimeMs: st.mtimeMs, entry: result.entry };
           } else {
             errors.push({ source: rel, message: result.error! });
-            errorCache[rel] = result.error!;
             cache[rel] = { size: st.size, mtimeMs: st.mtimeMs, error: result.error };
           }
         }
@@ -108,10 +109,8 @@ export async function scanLibrary(root: string, opts: ScanOptions = {}): Promise
   const concurrency = Math.max(1, opts.concurrency ?? 4);
   await Promise.all(Array.from({ length: Math.min(concurrency, found.length) }, () => worker()));
 
-  const charts = entries
-    .filter((e): e is ManifestEntry => e !== undefined)
-    .sort((a, b) => a.source.localeCompare(b.source, undefined, { numeric: true }));
-  errors.sort((a, b) => a.source.localeCompare(b.source, undefined, { numeric: true }));
+  const charts = entries.filter((e): e is ManifestEntry => e !== undefined).sort(bySource);
+  errors.sort(bySource);
 
   const manifest: Manifest = { version: MANIFEST_VERSION, generatedAt: new Date().toISOString(), root, charts, errors };
   await mkdir(dirname(outPath), { recursive: true });
@@ -159,10 +158,6 @@ async function findCharts(dir: string, out: string[]): Promise<void> {
 async function isChartFolder(dir: string): Promise<boolean> {
   const names = await readdir(dir);
   return names.some((n) => CHART_MARKERS.includes(n.toLowerCase()));
-}
-
-function resolveProcessPath(p: string): string {
-  return resolve(p);
 }
 
 /** Loads the scan cache; tolerates the pre-versioned flat format and stale versions. */

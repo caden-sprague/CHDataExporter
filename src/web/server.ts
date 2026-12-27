@@ -164,14 +164,10 @@ async function route(req: IncomingMessage, res: ServerResponse, publicDir: strin
       if (dryRun) {
         return { dryRun: true, wouldPull: missing };
       }
-      const seen = new Set<string>();
       const result = await pullMissing(mine, theirs, {
         outDir,
         noVideo: body.noVideo === true,
-        onDownloaded: (entry, path) => {
-          if (entry.chartHash && !seen.has(entry.chartHash)) seen.add(entry.chartHash);
-          job.events.push({ kind: 'downloaded', name: entry.name, path });
-        },
+        onDownloaded: (entry, path) => job.events.push({ kind: 'downloaded', name: entry.name, path }),
         onProgress: (done, total) => job.events.push({ kind: 'progress', done, total }),
       });
       return {
@@ -267,5 +263,3 @@ function readJsonBody(res: ServerResponse, req: IncomingMessage): Promise<Record
     req.on('error', reject);
   });
 }
-
-void jobs; // exported via closure; keeps ts happy if unused in some builds

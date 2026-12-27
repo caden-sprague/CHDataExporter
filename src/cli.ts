@@ -1,5 +1,5 @@
 import { loadChart } from './loaders/index.ts';
-import { hashChart } from './hash.ts';
+import { hashChart, type HashResult } from './hash.ts';
 import { chartPageUrl, sngUrl, searchAdvanced } from './enchor.ts';
 import { DownloadError, downloadChart, type ChartRef } from './download.ts';
 import { scanLibrary } from './scan.ts';
@@ -41,7 +41,7 @@ export async function main(argv: string[]): Promise<number> {
       const result = await hashPath(path);
       printHash(result, opts);
 
-      if (command === 'hash') return 0;
+  if (command === 'hash') return 0;
 
       if (!result.playable || result.chartHash === null) {
         console.error('error: chart is not playable; cannot look it up');
@@ -257,7 +257,7 @@ async function hashPath(path?: string) {
   }
 }
 
-function printHash(r: ReturnType<typeof hashChart>, opts: Options): void {
+function printHash(r: HashResult, opts: Options): void {
   if (opts.json) {
     const { folderIssues, ...rest } = r;
     console.log(JSON.stringify({ ...rest, ...(folderIssues ? { folderIssues } : {}) }, null, 2));
